@@ -39,8 +39,6 @@
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.20.7",
     "@types/ws": "^8.5.4",
-    "@typescript-eslint/eslint-plugin": "^5.57.0",
-    "@typescript-eslint/parser": "^5.57.0",
     "cross-env": "^10.1.0",
     "eslint": "^10.16.0",
     "husky": "^4.3.8",
@@ -82,5 +80,10 @@
     "value-getter": "^0.3.0",
     "ws": "^8.13.0",
     "you-died": "^0.4.3"
+  },
+  "allowScripts": {
+    "husky@4.3.8": true,
+    "bufferutil@4.2.0": true,
+    "utf-8-validate@6.1.0": true
   }
 }
