@@ -1,5 +1,5 @@
-import { ImplementationOf } from 'delight-rpc'
-import { IAPI } from '@src/contract.js'
+import type { ImplementationOf } from 'delight-rpc'
+import type { IAPI } from '@src/contract.js'
 import { getAllRateLimiterIds } from './get-all-rate-limiter-ids.js'
 import { getRateLimiter } from './get-rate-limiter.js'
 import { setRateLimiter } from './set-rate-limiter.js'

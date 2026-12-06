@@ -1,21 +1,23 @@
-import { fileURLToPath } from 'url'
+import webpack from 'webpack'
+import path from 'path'
 
-export default {
+export default webpack.defineConfig({
   target: 'node'
-, mode: 'none'
-, node: {
-    global: true,
-    __filename: true,
-    __dirname: true,
+, mode: 'production'
+
+, entry: {
+    index: './lib/index.js'
   }
-, entry: './lib/index.js'
 , output: {
-    path: fileURLToPath(new URL('dist', import.meta.url))
-  , filename: 'index.cjs'
+    filename: '[name].js'
+  , path: path.join(import.meta.dirname, 'dist')
+  , module: true
   }
+
+, externalsType: 'commonjs'
 , externals: {
-    'better-sqlite3': 'commonjs better-sqlite3'
-  , 'bufferutil': 'commonjs bufferutil'
-  , 'utf-8-validate': 'commonjs utf-8-validate'
+    'utf-8-validate': 'utf-8-validate'
+  , 'bufferutil': 'bufferutil'
+  , 'better-sqlite3': 'better-sqlite3'
   }
-}
+})

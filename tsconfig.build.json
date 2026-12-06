@@ -3,6 +3,7 @@
 , "compilerOptions": {
     "removeComments": true
   , "sourceMap": true
+  , "rootDir": "src"
   , "outDir": "lib"
   }
 , "include": [

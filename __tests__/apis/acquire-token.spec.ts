@@ -1,3 +1,4 @@
+import { describe, test, beforeEach, afterEach, expect, vi } from 'vitest'
 import { startService, stopService, buildClient } from '@test/utils.js'
 import { delay, StatefulPromise, StatefulPromiseState } from 'extra-promise'
 import { setRateLimiter } from '@apis/set-rate-limiter.js'
@@ -6,7 +7,6 @@ import { getRawRateLimiter, hasRawRateLimiter } from '@test/dao.js'
 import { acquireToken } from '@apis/acquire-token.js'
 import { resetRateLimiter } from '@apis/reset-rate-limiter.js'
 import { AbortController, AbortError } from 'extra-abort'
-import { jest } from '@jest/globals'
 import { getErrorPromise } from 'return-style'
 import { pass } from '@blackglory/prelude'
 import { RateLimiterNotFound } from '@src/contract.js'
@@ -28,7 +28,7 @@ describe('acquireToken', () => {
 
   describe('rate limiter exists', () => {
     test('acquired', async () => {
-      jest.useFakeTimers({ now: 100 })
+      vi.useFakeTimers({ now: 100 })
       try {
         const client = await buildClient()
         const id = 'id'
@@ -47,7 +47,7 @@ describe('acquireToken', () => {
         , window_started_at: 100
         })
       } finally {
-        jest.useRealTimers()
+        vi.useRealTimers()
       }
     })
 
@@ -127,7 +127,7 @@ describe('acquireToken', () => {
         })
         await delay(1000)
         const state = promise.state
-        jest.useFakeTimers({ now: 1000 })
+        vi.useFakeTimers({ now: 1000 })
         try {
           setRateLimiter(id, {
             duration: null
@@ -144,7 +144,7 @@ describe('acquireToken', () => {
           , window_started_at: 1000
           })
         } finally {
-          jest.useRealTimers()
+          vi.useRealTimers()
         }
       })
 
@@ -164,7 +164,7 @@ describe('acquireToken', () => {
         })
         await delay(1000)
         const state = promise.state
-        jest.useFakeTimers({ now: 1000 })
+        vi.useFakeTimers({ now: 1000 })
         try {
           resetRateLimiter(id)
           await promise
@@ -178,7 +178,7 @@ describe('acquireToken', () => {
           , window_started_at: 1000
           })
         } finally {
-          jest.useRealTimers()
+          vi.useRealTimers()
         }
       })
 

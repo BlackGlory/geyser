@@ -14,18 +14,18 @@ docker run \
 ```sh
 git clone https://github.com/BlackGlory/geyser
 cd geyser
-yarn install
-yarn build
-yarn bundle
-yarn --silent start
+npm install
+npm run build
+npm run bundle
+npm run start
 ```
 
 ### 从源代码构建
 ```sh
 git clone https://github.com/BlackGlory/geyser
 cd geyser
-yarn install
-yarn docker:build
+npm install
+npm run docker:build
 ```
 
 ### Recipes

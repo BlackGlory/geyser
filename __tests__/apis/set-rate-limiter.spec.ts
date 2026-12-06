@@ -1,9 +1,9 @@
+import { describe, test, expect, beforeEach, afterEach } from 'vitest'
 import { startService, stopService, buildClient } from '@test/utils.js'
 import { AbortController } from 'extra-abort'
 import { setRateLimiter } from '@apis/set-rate-limiter.js'
 import { acquireToken } from '@apis/acquire-token.js'
 import { getRawRateLimiter } from '@test/dao.js'
-import { IRateLimiterConfig } from '@src/contract.js'
 
 beforeEach(startService)
 afterEach(stopService)

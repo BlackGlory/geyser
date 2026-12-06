@@ -1,6 +1,6 @@
 import { getDatabase } from '../database.js'
 import { withLazyStatic, lazyStatic } from 'extra-lazy'
-import { IRateLimiterConfig } from '@src/contract.js'
+import type { IRateLimiterConfig } from '@src/contract.js'
 
 export const getRateLimiterConfiguration = withLazyStatic((
   id: string

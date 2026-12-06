@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeEach, afterEach } from 'vitest'
 import { startService, stopService, buildClient } from '@test/utils.js'
 import { setRateLimiter } from '@apis/set-rate-limiter.js'
 import { acquireToken } from '@apis/acquire-token.js'
