@@ -13,9 +13,7 @@ RUN apk add --update --no-cache --virtual .build-deps \
 
 COPY . ./
 
-RUN npm run build \
- && npm run bundle \
- && mkdir /data \
+RUN mkdir /data \
  && ln -s /data data
 
-ENTRYPOINT ["npm", "run"]
+ENTRYPOINT ["npm"]

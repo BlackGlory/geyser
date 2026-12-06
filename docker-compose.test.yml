@@ -8,4 +8,4 @@ services:
       args:
         - 'HTTP_PROXY'
         - 'HTTPS_PROXY'
-    command: 'run-s test smoke'
+    command: 'exec -- run-s build test bundle smoke'
