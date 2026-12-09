@@ -20,8 +20,21 @@ describe('removeRateLimiter', () => {
     const client = await buildClient()
     const id = 'id'
     setRateLimiter(id, {
-      duration: null
-    , limit: null
+      rules: [
+        {
+          duration: null
+        , limit: null
+        , state: null
+        }
+      , {
+          duration: 50
+        , limit: 40
+        , state: {
+            startedAt: 30
+          , usedTokens: 20
+          }
+        }
+      ]
     })
 
     await client.removeRateLimiter(id)

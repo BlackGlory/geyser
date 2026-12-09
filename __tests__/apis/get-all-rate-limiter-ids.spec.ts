@@ -17,8 +17,21 @@ describe('getAllRateLimiterIds', () => {
   test('non-empty', async () => {
     const client = await buildClient()
     setRateLimiter('id', {
-      duration: null
-    , limit: null
+      rules: [
+        {
+          duration: null
+        , limit: null
+        , state: null
+        }
+      , {
+          duration: 50
+        , limit: 40
+        , state: {
+            startedAt: 30
+          , usedTokens: 20
+          }
+        }
+      ]
     })
 
     const result = await client.getAllRateLimiterIds()

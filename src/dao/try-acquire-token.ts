@@ -1,14 +1,13 @@
 import { getDatabase } from '@src/database.js'
 import { withLazyStatic, lazyStatic } from 'extra-lazy'
 import { RateLimiterNotFound } from '@src/contract.js'
-import { isNull, isPositiveInfinity } from '@blackglory/prelude'
+import { assert } from '@blackglory/prelude'
+import { hasRateLimiter } from './has-rate-limiter.js'
 
 /**
  * 表示获取令牌成功.
  */
-export class Success {
-  constructor(public readonly isFirstAcquireOfRateLimiter: boolean) {}
-}
+export class Success {}
 
 /**
  * 表示在当前设置下不可能获取到令牌.
@@ -18,7 +17,7 @@ export class Unreachable {}
 /**
  * 表示可能在下个时间窗口获取到令牌.
  */
-export class WaitForNextWindow {
+export class WaitForNextAvailableWindow {
   /**
    * @param timeout 距离下一个时间窗口的毫秒数.
    */
@@ -31,84 +30,94 @@ export class WaitForNextWindow {
 export const tryAcquireToken = withLazyStatic((
   id: string
 , timestamp: number
-): Success | Unreachable | WaitForNextWindow => {
+): Success | Unreachable | WaitForNextAvailableWindow => {
   return lazyStatic(() => getDatabase().transaction((
     id: string
   , timestamp: number
-  ): Success | Unreachable | WaitForNextWindow => {
-    const startNewWindowStatement = lazyStatic(() => getDatabase().prepare(`
+  ): Success | Unreachable | WaitForNextAvailableWindow => {
+    if (!hasRateLimiter(id)) throw new RateLimiterNotFound()
+
+    const acquireTokenStatement = lazyStatic(() => getDatabase().prepare<{
+      id: string
+      timestamp: number
+    }>(`
       UPDATE geyser_rate_limiter
-         SET window_started_at = $timestamp
-           , used_tokens = 0
-       WHERE id = $id;
+             -- 虽然用了多层IIF, 但可读性显著优于单层IIF和CASE表达式.
+         SET window_started_at = IIF(
+               window_started_at IS NULL
+             , $timestamp
+             , IIF(
+                 window_duration = -1
+               , $timestamp
+               , IIF(
+                   window_started_at + window_duration <= $timestamp
+                 , $timestamp
+                 , window_started_at
+                 )
+               )
+             )
+           , used_tokens = IIF(
+                             window_duration = -1
+                           , used_tokens + 1
+                           , IIF(
+                               window_started_at + window_duration <= $timestamp
+                             , 1
+                             , used_tokens + 1
+                             )
+                           )
+       WHERE id = $id
     `), [getDatabase()])
 
-    const acquireStatement = lazyStatic(() => getDatabase().prepare(`
-      UPDATE geyser_rate_limiter
-         SET used_tokens = used_tokens + 1
-       WHERE id = $id;
-    `), [getDatabase()])
-
-    const row = lazyStatic(() => getDatabase().prepare(`
-      SELECT window_started_at
-           , total_tokens
-           , used_tokens
-           , window_duration
+    const computeNextAvailableWindowTimeoutStatement = lazyStatic(() => getDatabase().prepare<
+      {
+        id: string
+        timestamp: number
+      }
+    , { timeout: number | null }
+    >(`
+      SELECT IIF(
+               total_tokens = -1
+             , 0
+             , IIF(
+                 total_tokens < 1
+               , NULL -- 由于可用token数量永远不足, 即使到了下一个窗口也无法获取token.
+               , IIF(
+                   used_tokens < total_tokens
+                 , 0
+                 , IIF(
+                     window_duration = -1
+                   , NULL -- 由于duration是无限, 不存在下一个窗口.
+                   , MAX(
+                       window_duration - ($timestamp - window_started_at)
+                     , 0
+                     )
+                     -- 等价于
+                     -- IIF(
+                     --   ($timestamp - window_started_at) < window_duration
+                     -- , window_duration - ($timestamp - window_started_at)
+                     -- , 0
+                     -- )
+                   )
+                 )
+               )
+             ) AS timeout
         FROM geyser_rate_limiter
-       WHERE id = $id;
+       WHERE id = $id
+       ORDER BY timeout DESC NULLS FIRST
+       LIMIT 1
     `), [getDatabase()])
-      .get({ id }) as {
-        window_started_at: number | null
-        total_tokens: number | null
-        used_tokens: number
-        window_duration: number | null
-      } | undefined
-    if (!row) throw new RateLimiterNotFound()
 
-    const windowStartedAt: number | null = row.window_started_at
-    const totalTokens: number = row.total_tokens ?? Infinity
-    const usedTokens: number = row.used_tokens
-    const windowDuration: number = row.window_duration ?? Infinity
+    const row = computeNextAvailableWindowTimeoutStatement.get({ id, timestamp })
+    assert(row)
 
-    if (isNull(windowStartedAt)) {
-      startNewWindowStatement.run({ id, timestamp })
-
-      if (totalTokens > 0) {
-        acquireStatement.run({ id })
-        return new Success(true)
-      } else {
-        // totalTokens为0, 不可能获取令牌
-        return new Unreachable()
+    const { timeout } = row
+    switch (timeout) {
+      case null: return new Unreachable()
+      case 0: {
+        acquireTokenStatement.run({ id, timestamp })
+        return new Success()
       }
-    } else {
-      if (windowStartedAt + windowDuration <= timestamp) {
-        startNewWindowStatement.run({ id, timestamp })
-
-        if (totalTokens > 0) {
-          acquireStatement.run({ id })
-          return new Success(false)
-        } else {
-          // totalTokens为0, 不可能获取令牌
-          return new Unreachable()
-        }
-      } else {
-        if (usedTokens < totalTokens) {
-          acquireStatement.run({ id })
-          return new Success(false)
-        } else {
-          if (totalTokens > 0) {
-            if (isPositiveInfinity(windowDuration)) {
-              return new Unreachable()
-            } else {
-              return new WaitForNextWindow(
-                windowStartedAt + windowDuration - timestamp
-              )
-            }
-          } else {
-            return new Unreachable()
-          }
-        }
-      }
+      default: return new WaitForNextAvailableWindow(timeout)
     }
   }), [getDatabase()])(id, timestamp)
 })

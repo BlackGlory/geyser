@@ -16,10 +16,17 @@ describe('getAllRateLimiterIds', () => {
   test('non-empty', () => {
     setRawRateLimiter({
       id: 'id'
-    , window_duration: null
-    , total_tokens: null
-    , used_tokens: 0
+    , window_duration: -1
+    , total_tokens: -1
     , window_started_at: null
+    , used_tokens: 0
+    })
+    setRawRateLimiter({
+      id: 'id'
+    , window_duration: 50
+    , total_tokens: 40
+    , window_started_at: 30
+    , used_tokens: 20
     })
 
     const result = getAllRateLimiterIds()

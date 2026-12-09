@@ -2,10 +2,10 @@ import { getDatabase } from '@src/database.js'
 import { withLazyStatic, lazyStatic } from 'extra-lazy'
 
 export const resetRateLimiter = withLazyStatic((id: string): boolean => {
-  const { changes } = lazyStatic(() => getDatabase().prepare(`
+  const { changes } = lazyStatic(() => getDatabase().prepare<{ id: string }>(`
     UPDATE geyser_rate_limiter
-       SET used_tokens = 0
-         , window_started_at = NULL
+       SET window_started_at = NULL
+         , used_tokens = 0
      WHERE id = $id;
   `), [getDatabase()])
     .run({ id })

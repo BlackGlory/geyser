@@ -1,9 +1,7 @@
 import { describe, test, expect, beforeEach, afterEach } from 'vitest'
 import { startService, stopService, buildClient } from '@test/utils.js'
-import { AbortController } from 'extra-abort'
 import { setRateLimiter } from '@apis/set-rate-limiter.js'
-import { acquireToken } from '@apis/acquire-token.js'
-import { getRawRateLimiter } from '@test/dao.js'
+import { getRateLimiterConfiguration } from '@dao/get-rate-limiter-configuration.js'
 
 beforeEach(startService)
 afterEach(stopService)
@@ -14,16 +12,52 @@ describe('setRateLimiter', () => {
     const id = 'id'
 
     await client.setRateLimiter(id, {
-      duration: null
-    , limit: null
+      rules: [
+        {
+          duration: null
+        , limit: null
+        , state: null
+        }
+      , {
+          duration: null
+        , limit: null
+        , state: {
+            startedAt: 20
+          , usedTokens: 10
+          }
+        }
+      , {
+          duration: 50
+        , limit: 40
+        , state: {
+            startedAt: 30
+          , usedTokens: 20
+          }
+        }
+      , {
+          duration: 50
+        , limit: 40
+        , state: null
+        }
+      ]
     })
 
-    expect(getRawRateLimiter(id)).toStrictEqual({
-      id
-    , window_duration: null
-    , total_tokens: null
-    , used_tokens: 0
-    , window_started_at: null
+    expect(getRateLimiterConfiguration(id)).toStrictEqual({
+      rules: [
+        {
+          duration: null
+        , limit: null
+        , state: {
+            startedAt: 20
+          , usedTokens: 10
+          }
+        }
+      , {
+          duration: 50
+        , limit: 40
+        , state: null
+        }
+      ]
     })
   })
 
@@ -31,23 +65,41 @@ describe('setRateLimiter', () => {
     const client = await buildClient()
     const id = 'id'
     setRateLimiter(id, {
-      duration: null
-    , limit: null
+      rules: [
+        {
+          duration: null
+        , limit: null
+        , state: null
+        }
+      , {
+          duration: 50
+        , limit: 40
+        , state: {
+            startedAt: 30
+          , usedTokens: 20
+          }
+        }
+      ]
     })
-    const controller = new AbortController()
-    await acquireToken(id, controller.signal)
 
     await client.setRateLimiter(id, {
-      duration: 50
-    , limit: 100
+      rules: [
+        {
+          duration: 50
+        , limit: 40
+        , state: null
+        }
+      ]
     })
 
-    expect(getRawRateLimiter(id)).toStrictEqual({
-      id
-    , window_duration: 50
-    , total_tokens: 100
-    , used_tokens: 0
-    , window_started_at: null
+    expect(getRateLimiterConfiguration(id)).toStrictEqual({
+      rules: [
+        {
+          duration: 50
+        , limit: 40
+        , state: null
+        }
+      ]
     })
   })
 })
