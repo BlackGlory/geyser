@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.6.0](https://github.com/BlackGlory/geyser/compare/v0.5.4...v0.6.0) (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* Modified `IRateLimiterConfig`
+* Node.js v16 => Node.js v22
+
+### Features
+
+* add support for multiple rate limiter rules ([cab6bce](https://github.com/BlackGlory/geyser/commit/cab6bcedb77927a8950ca0caf27b200a3d22b3db))
+
+
+* upgrade dependencies ([7371776](https://github.com/BlackGlory/geyser/commit/7371776c4ff604b090d28484db022af777148424))
+
 ### [0.5.4](https://github.com/BlackGlory/geyser/compare/v0.5.3...v0.5.4) (2026-09-13)
 
 ### [0.5.3](https://github.com/BlackGlory/geyser/compare/v0.5.2...v0.5.3) (2025-05-25)
